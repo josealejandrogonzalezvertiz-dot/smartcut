@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#233540">
+  <title>SmartCut · Optimizador de cortes</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="brandline">
+      <div class="brandmark">▥</div>
+      <div>
+        <div class="apptitle">SmartCut</div>
+        <div class="appsubtitle">Optimizador de cortes rectos</div>
+      </div>
+    </div>
+    <div class="appbar-actions">
+      <button id="settings" class="iconbtn" aria-label="Configuración">⚙</button>
+      <button id="toggleProjects" class="iconbtn" title="Proyectos guardados">⋮</button>
+    </div>
+  </header>
+
+  <main class="phone-shell">
+    <section id="projectSheet" class="sheet panel hidden-sheet">
+      <div class="sheet-head">
+        <strong>Proyectos</strong>
+        <button id="closeProjects" class="textbtn">Cerrar</button>
+      </div>
+      <div class="project-grid">
+        <label class="field span2">Proyecto actual
+          <input id="name" value="Mi proyecto">
+        </label>
+        <label class="field">Material
+          <input id="material" value="Melamina" list="materials">
+          <datalist id="materials">
+            <option>MDF</option><option>Melamina</option><option>Contrachapado</option><option>OSB</option><option>Madera</option>
+          </datalist>
+        </label>
+        <label class="field">Unidad
+          <select id="unit">
+            <option value="mm">Milímetros (mm)</option>
+            <option value="cm">Centímetros (cm)</option>
+            <option value="m">Metros (m)</option>
+            <option value="in">Pulgadas (in)</option>
+          </select>
+        </label>
+        <label class="field span2">Proyectos guardados
+          <select id="saved"><option value="">— Seleccionar —</option></select>
+        </label>
+      </div>
+      <div class="project-actions">
+        <button id="new">Nuevo</button>
+        <button id="save">Guardar</button>
+        <button id="open">Abrir</button>
+        <button id="duplicate">Duplicar</button>
+        <button id="delete">Eliminar</button>
+      </div>
+      <div class="project-actions secondary-row">
+        <button id="example">Cargar ejemplo</button>
+        <button id="reference">Ejemplo de la imagen · 20 piezas</button>
+      </div>
+    </section>
+
+    <section class="panel section-card accordion open" data-acc>
+      <button class="accordion-toggle" type="button">
+        <span class="section-title"><span class="section-icon">▤</span>Paneles</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="accordion-body">
+        <div class="table-wrap">
+          <table class="gridtable pieces-table">
+            <thead>
+              <tr>
+                <th>Longitud</th>
+                <th>Anchura</th>
+                <th>Cant.</th>
+                <th>Etiqueta</th>
+                <th title="Incluir">✓</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="mini-toolbar">
+          <strong id="count">0 piezas</strong>
+          <div class="button-row">
+            <button id="add">＋ Agregar pieza</button>
+            <button id="clear">Limpiar</button>
+            <button id="import">Importar CSV</button>
+            <button id="export">Exportar CSV</button>
+            <input type="file" id="csvfile" accept=".csv,text/csv" hidden>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section-card accordion open" data-acc>
+      <button class="accordion-toggle" type="button">
+        <span class="section-title"><span class="section-icon">▧</span>Hojas en inventario</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="accordion-body">
+        <div class="table-wrap">
+          <table class="gridtable stocktable"><thead><tr><th>Longitud</th><th>Anchura</th><th>Cant.</th><th>Etiqueta</th><th>✓</th><th></th></tr></thead><tbody id="inventory"></tbody></table>
+        </div>
+        <div class="mini-toolbar"><button id="addStock">＋ Agregar hoja</button></div><div hidden><input id="w" value="2440"><input id="h" value="1220"><input id="stock" value="1"></div><div id="sheetpreview" hidden></div>
+      </div>
+    </section>
+
+    <section id="options" class="panel section-card accordion open" data-acc>
+      <button class="accordion-toggle" type="button">
+        <span class="section-title"><span class="section-icon">⚙</span>Opciones</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="accordion-body options-list">
+        <div class="option-row">
+          <label for="k">Grosor del corte</label>
+          <input id="k" type="number" min="0" step="any" value="3">
+        </div>
+        <div class="option-row">
+          <label for="priority">Modo de optimización</label>
+          <select id="priority">
+            <option value="cuts">Menos cortes</option>
+            <option value="material">Menor desperdicio</option>
+          </select>
+        </div>
+        <div class="option-row"><label for="labels">Etiquetas en los paneles</label><input class="switch" type="checkbox" id="labels" checked></div>
+<div class="option-row"><label for="onlyStock">Usar solo hojas del inventario</label><input class="switch" type="checkbox" id="onlyStock"></div>
+<div class="option-row"><label for="grain">Bloquear rotaciones (veta)</label><input class="switch" type="checkbox" id="grain"></div>
+<div class="option-row"><label for="thickness">Espesor del tablero</label><input id="thickness" type="number" min="0" step="any" value="15"></div>
+<div class="option-row"><label for="reuse">Sobrante reutilizable mínimo</label><input id="reuse" type="number" min="0" step="any" value="100"></div>
+<div class="option-row"><label>Modo claro / oscuro</label><button id="theme" class="textbtn">Cambiar tema</button></div>
+<p class="hintline">La longitud se respeta horizontalmente y el ancho verticalmente. La casilla verde incluye la pieza. Autoriza el giro desde ⋮; el bloqueo de veta prevalece.</p>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="results" class="results-block" hidden>
+      <section class="panel section-card accordion open" data-acc>
+        <button class="accordion-toggle" type="button">
+          <span class="section-title"><span class="section-icon">▣</span>Resumen de resultados</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <div id="metrics" class="metrics"></div>
+          <div class="result-toolbar">
+            <label class="field smallfield">Formato PDF
+              <select id="format"><option>Carta</option><option>A4</option></select>
+            </label>
+            <button id="pdf" class="primary-btn">Descargar resultados en PDF</button>
+          </div>
+          <div id="balance"></div>
+          <div id="warning"></div>
+        </div>
+      </section>
+
+      <section class="panel section-card accordion open" data-acc>
+        <button class="accordion-toggle" type="button">
+          <span class="section-title"><span class="section-icon">🗺</span>Planos de corte</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <div class="mini-toolbar between">
+            <div class="legendline">
+              <span>■ Piezas</span><span class="red">■ Disco</span><span class="green">■ Reutilizable</span><span class="gray">■ Resto</span>
+            </div>
+            <div class="button-row compact">
+              <button id="zoomout">−</button><button id="zoomin">＋</button><button id="zoomreset">100%</button>
+            </div>
+          </div>
+          <div id="plans"></div>
+        </div>
+      </section>
+
+      <section class="panel section-card accordion" data-acc>
+        <button class="accordion-toggle" type="button">
+          <span class="section-title"><span class="section-icon">☰</span>Lista de piezas acomodadas</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <div class="mini-toolbar between">
+            <strong>Resultados</strong>
+            <label class="field smallfield">Ordenar por
+              <select id="sort">
+                <option value="id">Número</option>
+                <option value="sheet">Hoja</option>
+                <option value="label">Etiqueta</option>
+                <option value="size">Dimensiones</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap" id="placed"></div>
+        </div>
+      </section>
+
+      <section class="panel section-card accordion" data-acc>
+        <button class="accordion-toggle" type="button">
+          <span class="section-title"><span class="section-icon">◫</span>Sobrantes</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <div class="table-wrap" id="remainders"></div>
+        </div>
+      </section>
+
+      <section class="panel section-card accordion" data-acc>
+        <button class="accordion-toggle" type="button">
+          <span class="section-title"><span class="section-icon">⇣</span>Instrucciones de corte</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <p class="hintline">Mide desde el borde del fragmento actual. La secuencia sigue el árbol real de cortes rectos.</p>
+          <div class="mini-toolbar between">
+            <div class="button-row compact"><button id="prevstep">←</button><button id="nextstep">→</button></div>
+            <strong id="steptext"></strong>
+          </div>
+          <div id="stepplan"></div>
+          <div class="table-wrap" id="instructions"></div>
+        </div>
+      </section>
+    </section>
+
+    <dialog id="pieceDialog"><form method="dialog"><h3>Opciones de pieza</h3><label class="field">Color<input id="pieceColor" type="color"></label><label class="detail-check"><input id="pieceRotate" type="checkbox"> Permitir giro de 90°</label><div class="button-row"><button id="copyPiece" type="button">Duplicar</button><button value="cancel">Cancelar</button><button id="applyPiece" type="button">Guardar</button></div></form></dialog><button id="calculate" class="fab" title="Calcular distribución óptima" aria-label="Calcular distribución óptima">▶</button>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="pdf.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
